@@ -1,0 +1,25 @@
+namespace creeperdamage;
+
+tag disabled;
+
+objective fuse_time;
+
+objective previous_mob_griefing;
+player previous_mob_griefing;
+function tick {
+    execute as @e[type="creeper", tag="!creeperdamage__disabled", predicate="creeperdamage:exploding_creeper"] run function {
+        tag @s add disabled;
+        execute store result score @s fuse_time run "data" "get" "entity" @s "Fuse";
+    };
+
+    scoreboard players remove @e[tag=disabled] fuse_time 1;
+    execute as @e[type="creeper", tag=disabled, scores="{creeperdamage__fuse_time=0}"] at @s run function {
+        execute store result score previous_mob_griefing previous_mob_griefing run "gamerule mobGriefing";
+        "gamerule" "mobGriefing" "false";
+        execute if score previous_mob_griefing previous_mob_griefing matches 1 run "schedule" "function" {
+           "gamerule mobGriefing true";
+        } "2t";
+
+        "particle minecraft:explosion ~ ~ ~ 1 1 1 1 10";
+    };
+}

@@ -1,0 +1,1 @@
+zip disable-creeper-block-damage data pack.mcmeta
