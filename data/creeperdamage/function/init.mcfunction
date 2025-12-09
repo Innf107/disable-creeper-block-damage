@@ -1,2 +1,1 @@
 scoreboard objectives add creeperdamage__previous_mob_griefing dummy
-scoreboard objectives add creeperdamage__fuse_time dummy

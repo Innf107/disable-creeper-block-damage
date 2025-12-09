@@ -1,25 +1,27 @@
 namespace creeperdamage;
 
-tag disabled;
-
-objective fuse_time;
-
 objective previous_mob_griefing;
 player previous_mob_griefing;
+
+tag ignored_cloud;
+tag disabled_creeper;
+
 function tick {
-    execute as @e[type="creeper", tag="!creeperdamage__disabled", predicate="creeperdamage:exploding_creeper"] run function {
-        tag @s add disabled;
-        execute store result score @s fuse_time run "data" "get" "entity" @s "Fuse";
+    execute as @e[type="creeper", tag="!creeperdamage__disabled_creeper"] run function {
+        tag @s add disabled_creeper;
+        "data modify entity @s ExplosionRadius set value 0b"
     };
 
-    scoreboard players remove @e[tag=disabled] fuse_time 1;
-    execute as @e[type="creeper", tag=disabled, scores="{creeperdamage__fuse_time=0}"] at @s run function {
+    "effect" "give" @e[type="creeper"] "conduit_power 1 0 true";
+    execute as @e[type="area_effect_cloud", tag="!creeperdamage__ignored_cloud", predicate="creeperdamage:creeper_cloud"] at @s run function {
         execute store result score previous_mob_griefing previous_mob_griefing run "gamerule mobGriefing";
-        "gamerule" "mobGriefing" "false";
-        execute if score previous_mob_griefing previous_mob_griefing matches 1 run "schedule" "function" {
-           "gamerule mobGriefing true";
+        "gamerule mobGriefing false";
+        "summon creeper ~ ~ ~ {Fuse:0,ignited:1b,Tags:[creeperdamage__disabled_creeper]}";
+        execute if score previous_mob_griefing previous_mob_griefing matches 1 run "schedule function" {
+            "gamerule mobGriefing true";
         } "2t";
-
-        "particle minecraft:explosion ~ ~ ~ 1 1 1 1 10";
+        "data remove entity @s potion_contents.custom_effects[{id:'minecraft:conduit_power'}]";
+        execute "unless data entity @s potion_contents.custom_effects" run "kill @s";
     };
+    tag @e[type="area_effect_cloud", tag="!creeper_damage__ignored_cloud"] add ignored_cloud;
 }

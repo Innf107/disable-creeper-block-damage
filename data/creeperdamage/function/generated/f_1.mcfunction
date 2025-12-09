@@ -1,2 +1,2 @@
-tag @s add creeperdamage__disabled
-execute store result score @s creeperdamage__fuse_time run data get entity @s Fuse
+tag @s add creeperdamage__disabled_creeper
+data modify entity @s ExplosionRadius set value 0b
