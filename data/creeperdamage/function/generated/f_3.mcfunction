@@ -1,1 +1,1 @@
-gamerule mobGriefing true
+gamerule mob_griefing true
